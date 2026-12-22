@@ -23,6 +23,17 @@ class SubmitAuthorizationTest extends EnvironmentBoot
     }
 
     /** @test */
+    public function a_forged_eloquent_submit_is_refused_on_a_form_with_a_handle_method()
+    {
+        // A form that defines handle() always renders a 'handle-submit' button, so an
+        // 'eloquent-submit' aimed at it is forged and must never reach eloquentSave().
+        $this->expectException(AuthorizationException::class);
+
+        $this->withoutExceptionHandling()
+            ->kompoAction(_ForgedEloquentSubmitHandleForm::boot(), 'eloquent-submit', ['name' => 'forged']);
+    }
+
+    /** @test */
     public function submit_cannot_be_handled_for_traditional_forms()
     {
         $this->expectException(NotFoundKompoActionException::class);

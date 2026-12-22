@@ -22,6 +22,12 @@ class AuthorizationGuard
             static::checkPreventSubmit($komponent);
         }
 
+        // A komponent that defines handle() only ever renders a handle-submit, so an
+        // eloquent-submit aimed at it is forged and must not reach eloquentSave().
+        if (KompoAction::is('eloquent-submit') && method_exists($komponent, 'handle')) {
+            return static::throwUnauthorizedException($komponent, 'submit');
+        }
+
         KomponentManager::created($komponent, $stage);
     }
 
